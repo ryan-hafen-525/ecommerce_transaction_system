@@ -74,7 +74,7 @@ Load: Wipe the recommendations table and insert the new lists.
 A. Storefront Endpoints
 GET /products
 
-Returns list of all products (ID, Name, Price, ImageURL).
+Returns list of all products (ID, Name, Price, Category).
 
 GET /products/{id}
 
@@ -107,7 +107,7 @@ Action: Manually triggers the Batch ML Pipeline script to update the recommendat
 
 5. Frontend Specification (React)
 Components
-ProductCard.js: Displays image, title, price, and "Add to Cart" button.
+ProductCard.tsx: Displays title, category, price, and "Add to Cart" button.
 
 RecommendationRow.js: A horizontally scrolling list of ProductCards labeled "Recommended for You".
 
