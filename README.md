@@ -8,3 +8,6 @@ Built with `Claude Code` using Opus 4.5.
 [Gemini History]()
 3. After reviewing the specs, I created a new file called `SPEC.md` and pasted the spec sheet.
 4. Pulled up Claude Code and told it to implement my application. 
+Prompt:
+    Implement the application as specified in the SPEC.md file. Ask any clarifying questions.
+* When I ask Claude Code to ask clarifying questions, it gives me way to clear any ambiguity that the agent might have which I find very helpful.
