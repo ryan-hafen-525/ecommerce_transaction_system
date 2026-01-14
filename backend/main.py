@@ -1,10 +1,13 @@
 """FastAPI backend for the e-commerce recommendation system."""
 
 import json
+import logging
 import subprocess
 import sys
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import AsyncGenerator
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,12 +22,35 @@ from .models import (
     CheckoutResponse,
     RecommendationsResponse,
     RetrainResponse,
+    SchedulerStatusResponse,
 )
+from .scheduler import get_scheduler_status, start_scheduler, stop_scheduler
+
+# Configure logging
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    """Manage application lifecycle - startup and shutdown."""
+    # Startup
+    logger.info("Starting application...")
+    start_scheduler()
+    yield
+    # Shutdown
+    logger.info("Shutting down application...")
+    stop_scheduler()
+
 
 app = FastAPI(
     title="E-Commerce Recommendation API",
     description="API for product browsing, checkout, and ML-powered recommendations",
     version="1.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -315,6 +341,13 @@ def retrain_model() -> RetrainResponse:
 
     except subprocess.TimeoutExpired:
         raise HTTPException(status_code=500, detail="Training timed out")
+
+
+@app.get("/admin/scheduler", response_model=SchedulerStatusResponse)
+def get_scheduler_status_endpoint() -> SchedulerStatusResponse:
+    """Get the current status of the scheduled retraining job."""
+    status = get_scheduler_status()
+    return SchedulerStatusResponse(**status)
 
 
 if __name__ == "__main__":

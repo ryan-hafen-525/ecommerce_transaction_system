@@ -70,3 +70,23 @@ class RetrainResponse(BaseModel):
     success: bool
     message: str
     customers_updated: int
+
+
+class ScheduleInfo(BaseModel):
+    """Schedule configuration details."""
+
+    hour: int
+    minute: int
+    timezone: str
+
+
+class SchedulerStatusResponse(BaseModel):
+    """Response model for scheduler status endpoint."""
+
+    running: bool
+    enabled: bool
+    next_run_time: str | None
+    last_run_time: str | None
+    last_run_success: bool | None
+    last_run_message: str | None
+    schedule: ScheduleInfo
